@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>悬浮 AI 排程助手</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="expanded" data-view="main">
+  <div id="app">
+
+    <!-- 展开面板 -->
+    <div id="panel" class="glass">
+      <header id="titlebar">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <div class="brand-name">悬浮排程助手</div>
+          <span class="brand-tag">按重要度排程</span>
+        </div>
+        <div class="tb-actions no-drag">
+          <button class="icon-btn" id="btnPin" data-action="pin" title="锁定停靠（开启后拖到屏幕边缘也不会吸附）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button class="icon-btn" data-action="collapse" title="收起为悬浮卡片（也可拖到屏幕左右边缘自动吸附）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button class="icon-btn" data-action="hide" title="隐藏到后台（Ctrl+Alt+T 可重新召回）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="viewRoot"></main>
+
+      <nav class="tabbar">
+        <button class="tab" data-action="tab" data-tab="main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+          <span>排程</span>
+        </button>
+        <button class="tab" data-action="tab" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>总览</span>
+        </button>
+        <button class="tab" data-action="tab" data-tab="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>AI 对话</span>
+          <span class="dot-badge" id="chatBadge" hidden></span>
+        </button>
+        <button class="tab" data-action="tab" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- 悬浮小卡片 -->
+    <div id="card" class="glass"></div>
+
+    <!-- 边缘吸附细条 -->
+    <div id="rail" class="glass" data-action="rail-recall" title="点击召回"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 拖拽改期时的悬浮提示（跟随指针，不拦截点击） -->
+  <div id="dragGhost" class="drag-ghost" hidden></div>
+
+  <!-- 任务编辑弹窗 -->
+  <div id="editModal" class="edit-overlay" hidden></div>
+
+  <!-- 手动延后弹窗 -->
+  <div id="delayModal" class="edit-overlay" hidden></div>
+
+  <!-- 未完成续排弹窗（记录进度 / 智能或自选下次继续时间） -->
+  <div id="unfinishedModal" class="edit-overlay" hidden></div>
+
+  <!-- 录音 / 音频识别浮层：live=正在聆听或识别，review=识别完成后的核对修改 -->
+  <div id="voiceOverlay" class="voice-overlay" data-phase="live" data-source="mic" hidden>
+    <div class="voice-panel glass" id="voicePanel" tabindex="-1">
+      <div class="voice-head">
+        <span class="voice-dot"></span>
+        <span class="voice-state" id="voiceState">正在聆听…</span>
+        <span class="voice-timer" id="voiceTimer">00:00</span>
+      </div>
+
+      <div class="voice-live" id="voiceLive">
+        <div class="voice-wave" id="voiceWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="voice-progress" id="voiceProgress" hidden><i id="voiceProgressBar"></i></div>
+        <div class="voice-text" id="voiceText"><span class="voice-placeholder" id="voicePlaceholder">请说话，例如：明天下午两点到四点空出来别排任务</span><span class="voice-final" id="voiceFinal"></span><span class="voice-partial" id="voicePartial"></span></div>
+        <div class="voice-hint" id="voiceHint"></div>
+      </div>
+
+      <div class="voice-review" id="voiceReview" hidden>
+        <div class="voice-review-top">
+          <span class="voice-review-label" id="voiceReviewLabel">识别结果（可直接修改）</span>
+          <span class="voice-review-links">
+            <button class="voice-link ai" id="voicePolishBtn" data-action="voice-polish" title="用大模型修正错别字、补全标点（保留原意，可还原）" hidden>AI 整理</button>
+            <button class="voice-link" id="voiceRestore" data-action="voice-restore" title="撤销手动修改，恢复为刚识别出的文本" hidden>还原识别结果</button>
+          </span>
+        </div>
+        <textarea id="voiceEdit" class="voice-edit" rows="3" spellcheck="false" aria-label="识别结果，可直接修改" placeholder="识别结果会显示在这里，也可以直接输入要记录的内容"></textarea>
+        <div class="voice-review-meta" id="voiceMeta"></div>
+        <div class="voice-hint" id="voiceHint2"></div>
+      </div>
+
+      <div class="voice-actions">
+        <button class="btn-ghost" id="voiceRerecordBtn" data-action="voice-rerecord" title="丢弃当前结果，重新开始录音" hidden>重新录音</button>
+        <button class="btn-ghost" id="voiceRepickBtn" data-action="voice-import" title="换一个音频文件重新识别" hidden>重新选择音频</button>
+        <span class="voice-spacer"></span>
+        <button class="btn-ghost" id="voiceCancelBtn" data-action="voice-cancel" title="放弃本次识别（Esc）">取消</button>
+        <button class="btn-primary" id="voiceStopBtn" data-action="voice-stop" title="结束录音并识别（Enter）">完成</button>
+        <button class="btn-primary" id="voiceConfirmBtn" data-action="voice-confirm" title="使用修改后的文本（Ctrl+Enter）" hidden>确认使用</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="voiceFileInput" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" hidden>
+  <input id="imageFileInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+
+  <!-- 拖入截图 / 音频文件提示 -->
+  <div id="dropHint" class="drop-hint" hidden>
+    <div class="drop-hint-box">
+      <b>松开鼠标识别截图或音频</b>
+      <small>截图：本地识别课程表 / 日程并先给你确认再排程（png / jpg / webp / bmp）<br>音频：wav / mp3 / m4a / ogg / flac / webm，识别完成后可修改再使用</small>
+    </div>
+  </div>
+
+  <script src="scheduler.js"></script>
+  <script src="parser.js"></script>
+  <script src="health.js"></script>
+  <script src="overview.js"></script>
+  <script src="unfinished.js"></script>
+  <script src="ai.js"></script>
+  <script src="image-schedule.js"></script>
+  <script src="chat.js"></script>
+  <script src="reminders.js"></script>
+  <script src="voice.js"></script>
+  <script src="voice-ui.js"></script>
+  <script src="drag.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 本地密钥与运行数据（不要提交）
+llm.local.json
+node_modules/
+*.log
+dist/
+
+# 大体积运行时资源（语音/OCR 模型、演示视频），已通过 extraResources 打进安装包，无需提交
+models/
+docs/演示视频/
+*.mp4

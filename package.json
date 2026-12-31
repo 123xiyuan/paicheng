@@ -1,0 +1,112 @@
+{
+  "name": "float-scheduler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "悬浮 AI 排程助手 - MVP（悬浮窗 + 按重要程度排程 + AI 对话改排程）",
+  "author": "FloatScheduler",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "app": "node scripts/launch-latest.cjs",
+    "test": "node test/run-tests.js",
+    "smoke": "node test/smoke.js",
+    "icon": "electron scripts/make-icon.js --no-sandbox --disable-gpu --in-process-gpu",
+    "pack": "electron-builder --win dir --x64",
+    "dist": "electron-builder --win nsis --x64",
+    "publish": "node scripts/publish-update.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-log": "^5.5.0",
+    "electron-updater": "^6.8.11",
+    "tesseract.js": "^7.0.0",
+    "vosk-koffi": "^1.1.1"
+  },
+  "build": {
+    "appId": "com.float-scheduler.app",
+    "productName": "FloatScheduler",
+    "copyright": "Copyright © 2026 FloatScheduler",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "123xiyuan",
+        "repo": "paicheng"
+      }
+    ],
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "models/vosk-model-small-cn-0.22",
+        "to": "models/vosk-model-small-cn-0.22"
+      },
+      {
+        "from": "models/ocr",
+        "to": "ocr"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**/*",
+      "node_modules/vosk-koffi/**/*",
+      "node_modules/tesseract.js/**/*",
+      "node_modules/tesseract.js-core/**/*",
+      "node_modules/bmp-js/**/*",
+      "node_modules/idb-keyval/**/*",
+      "node_modules/is-url/**/*",
+      "node_modules/node-fetch/**/*",
+      "node_modules/regenerator-runtime/**/*",
+      "node_modules/wasm-feature-detect/**/*",
+      "node_modules/zlibjs/**/*",
+      "node_modules/whatwg-url/**/*",
+      "node_modules/tr46/**/*",
+      "node_modules/webidl-conversions/**/*",
+      "node_modules/electron-updater/**/*",
+      "node_modules/electron-log/**/*",
+      "node_modules/js-yaml/**/*",
+      "node_modules/lazy-val/**/*",
+      "node_modules/lodash.isequal/**/*",
+      "node_modules/builder-util-runtime/**/*",
+      "node_modules/fs-extra/**/*"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "FloatScheduler",
+      "artifactName": "FloatScheduler-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "悬浮 AI 排程助手",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  }
+}
